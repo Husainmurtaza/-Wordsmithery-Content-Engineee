@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Layout } from './components/Layout';
 import { ToneSelector } from './components/ToneSelector';
@@ -101,7 +100,7 @@ const App: React.FC = () => {
       setResults(newResults);
       setShowResult(true);
     } catch (err) {
-      alert("Encountered a connection error. Please try again.");
+      alert("Error generating content. Check your API key and connection.");
     } finally {
       setIsGenerating(false);
     }
@@ -166,9 +165,8 @@ const App: React.FC = () => {
         {activeTab === AppTab.DASHBOARD ? (
           <div key="dashboard-tab" className="max-w-6xl mx-auto pb-24">
             {!showResult ? (
-              <div className="space-y-12 animate-in duration-500">
+              <div className="space-y-12">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-                  {/* Left Column: Identity & Reach */}
                   <div className="lg:col-span-5 space-y-10">
                      <div className="flex items-center gap-4">
                        <span className="text-[10px] font-black uppercase tracking-[0.3em] text-purple-400">01</span>
@@ -188,7 +186,6 @@ const App: React.FC = () => {
                     />
                   </div>
 
-                  {/* Right Column: Context Section */}
                   <div className="lg:col-span-7 space-y-10">
                      <div className="flex items-center gap-4">
                        <span className="text-[10px] font-black uppercase tracking-[0.3em] text-purple-400">02</span>
@@ -222,171 +219,102 @@ const App: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Generate Zone */}
                 <div className="pt-6 flex flex-col items-center gap-4">
-                  <div className={`transition-all duration-500 flex flex-col items-center gap-2 ${isGenerating ? 'opacity-100' : 'opacity-0 h-0 overflow-hidden'}`}>
-                     <span className="text-[10px] font-black uppercase tracking-[0.3em] text-purple-400 animate-pulse">
-                       Crafting {genProgress.region}...
-                     </span>
-                     <div className="w-48 h-1 bg-white/5 rounded-full overflow-hidden">
-                       <div 
-                        className="h-full bg-purple-500 transition-all duration-500" 
-                        style={{ width: `${(genProgress.current / genProgress.total) * 100}%` }}
-                       />
-                     </div>
-                  </div>
+                  {isGenerating && (
+                    <div className="transition-all duration-500 flex flex-col items-center gap-2">
+                      <span className="text-[10px] font-black uppercase tracking-[0.3em] text-purple-400 animate-pulse">
+                        Crafting {genProgress.region}...
+                      </span>
+                      <div className="w-48 h-1 bg-white/5 rounded-full overflow-hidden">
+                        <div 
+                          className="h-full bg-purple-500 transition-all duration-500" 
+                          style={{ width: `${(genProgress.current / genProgress.total) * 100}%` }}
+                        />
+                      </div>
+                    </div>
+                  )}
 
                   <button
                     onClick={handleGenerate}
                     disabled={isGenerating || !keyDetails.trim() || selectedRegions.length === 0}
-                    className={`w-full max-w-md gradient-border-button h-[64px] rounded-[1.5rem] text-xs font-black uppercase tracking-[0.3em] flex items-center justify-center gap-4 disabled:opacity-30 disabled:cursor-not-allowed shadow-[0_15px_40px_rgba(143,68,173,0.2)]`}
+                    className="w-full max-w-md gradient-border-button h-[64px] rounded-[1.5rem] text-xs font-black uppercase tracking-[0.3em] flex items-center justify-center gap-4 disabled:opacity-30 disabled:cursor-not-allowed shadow-[0_15px_40px_rgba(143,68,173,0.2)]"
                   >
-                    {isGenerating ? (
-                      <>
-                        <div className="w-5 h-5 border-[2px] border-white/30 border-t-white rounded-full animate-spin" />
-                        Weaving
-                      </>
-                    ) : (
-                      <>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
-                        Deploy Engine
-                      </>
-                    )}
+                    {isGenerating ? "Weaving..." : "Deploy Engine"}
                   </button>
                 </div>
               </div>
             ) : (
-              <div key="results-view" className="animate-in duration-500">
+              <div key="results-view">
                 <div className="flex justify-between items-center mb-12 px-4">
                   <button 
                     onClick={handleBack}
-                    className="flex items-center gap-4 px-6 py-3 glass-card rounded-xl text-[10px] font-black uppercase tracking-[0.2em] text-white/40 hover:text-white hover:bg-white/5 transition-all border-white/10"
+                    className="flex items-center gap-4 px-6 py-3 glass-card rounded-xl text-[10px] font-black uppercase tracking-[0.2em] text-white/40 hover:text-white transition-all"
                   >
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-                    Modify Parameters
+                    Back
                   </button>
                   <div className="flex flex-col items-end gap-1">
                     <span className="text-[10px] text-purple-400 font-black uppercase tracking-[0.3em]">
                       Collection Compiled
                     </span>
-                    <span className="text-[9px] text-white/20 font-bold uppercase tracking-widest">
-                      {results.length} Variants Crafted
-                    </span>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 px-4">
-                  {results.map((res, idx) => (
-                    <div 
-                      key={res.id} 
-                      className="animate-slide-up opacity-0" 
-                      style={{ animationDelay: `${idx * 80}ms` }}
-                    >
-                      <ResultCard 
-                        region={res.region}
-                        tone={res.tone}
-                        promotion={res.promotion}
-                        content={res.content}
-                        onClick={() => openResult(res)}
-                      />
-                    </div>
+                  {results.map((res) => (
+                    <ResultCard 
+                      key={res.id}
+                      region={res.region}
+                      tone={res.tone}
+                      promotion={res.promotion}
+                      content={res.content}
+                      onClick={() => openResult(res)}
+                    />
                   ))}
                 </div>
               </div>
             )}
           </div>
         ) : (
-          <div key="settings-tab" className="max-w-5xl mx-auto animate-in duration-500 pb-32">
-            <div className="glass-card rounded-[2.5rem] p-12 space-y-12 border-white/5 shadow-2xl relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-purple-500/5 blur-[120px] -translate-y-1/2 translate-x-1/2 pointer-events-none" />
-              
-              <header className="border-b border-white/5 pb-8 relative z-10">
+          <div key="settings-tab" className="max-w-5xl mx-auto pb-32">
+            <div className="glass-card rounded-[2.5rem] p-12 space-y-12 border-white/5 shadow-2xl">
+              <header className="border-b border-white/5 pb-8">
                 <h2 className="text-3xl font-extrabold tracking-tight text-white">Linguistic Core</h2>
-                <p className="text-white/40 mt-3 font-medium text-lg leading-relaxed max-w-xl font-light">
-                  Define the linguistic DNA of your brand identities.
-                </p>
               </header>
 
-              {/* Config Tone A */}
-              <div className="space-y-8 relative z-10">
-                <div className="flex items-center justify-between">
-                  <div className="space-y-2">
-                    <h3 className="text-2xl font-bold text-white tracking-tight">{config.toneAName}</h3>
-                    <div className="inline-flex items-center gap-2 px-3 py-1 bg-purple-500/10 rounded-full border border-purple-500/20">
-                      <div className="w-1.5 h-1.5 rounded-full bg-purple-400" />
-                      <span className="text-[9px] text-purple-300 tracking-[0.2em] uppercase font-black">Foundation</span>
+              <div className="space-y-8">
+                {['toneA', 'toneB'].map((toneKey) => {
+                  const isA = toneKey === 'toneA';
+                  const name = isA ? config.toneAName : config.toneBName;
+                  const desc = isA ? config.toneADescription : config.toneBDescription;
+                  
+                  return (
+                    <div key={toneKey} className="space-y-6">
+                      <div className="flex items-center justify-between">
+                        <h3 className="text-2xl font-bold text-white tracking-tight">{name}</h3>
+                        <button 
+                          onClick={() => startEditing(toneKey as 'toneA' | 'toneB')}
+                          className="px-5 py-2.5 rounded-xl bg-white/5 text-white/40 hover:text-white transition-all text-[9px] font-black uppercase tracking-widest"
+                        >
+                          {editingTone === toneKey ? "Editing" : "Edit Spec"}
+                        </button>
+                      </div>
+                      
+                      <div className={`rounded-[1.5rem] p-8 border ${editingTone === toneKey ? 'bg-white/5 border-purple-500/40' : 'bg-black/40 border-white/5'}`}>
+                        {editingTone === toneKey ? (
+                          <textarea 
+                            autoFocus
+                            value={tempDescription}
+                            onChange={(e) => setTempDescription(e.target.value)}
+                            onBlur={saveTone}
+                            className="w-full h-64 bg-transparent border-none focus:outline-none text-white/90 leading-relaxed resize-none text-lg font-light"
+                          />
+                        ) : (
+                          <p className="text-white/40 leading-relaxed whitespace-pre-wrap text-lg font-light h-64 overflow-y-auto custom-scrollbar">{desc}</p>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                  {editingTone !== 'toneA' ? (
-                    <button 
-                      onClick={() => startEditing('toneA')}
-                      className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/5 text-white/40 hover:text-white hover:bg-white/10 transition-all border border-white/5 text-[9px] font-black uppercase tracking-widest"
-                    >
-                      Edit Spec
-                    </button>
-                  ) : (
-                    <button 
-                      onClick={saveTone}
-                      className="px-8 py-3 rounded-xl bg-white text-purple-900 font-black text-[10px] uppercase tracking-widest transition-all flex items-center gap-2"
-                    >
-                      Save Changes
-                    </button>
-                  )}
-                </div>
-                
-                <div className={`rounded-[1.5rem] p-8 border transition-all duration-500 ${editingTone === 'toneA' ? 'bg-white/5 border-purple-500/40' : 'bg-black/40 border-white/5'}`}>
-                  {editingTone === 'toneA' ? (
-                    <textarea 
-                      autoFocus
-                      value={tempDescription}
-                      onChange={(e) => setTempDescription(e.target.value)}
-                      className="w-full h-64 bg-transparent border-none focus:outline-none text-white/90 leading-relaxed resize-none text-lg font-light tracking-wide custom-scrollbar"
-                    />
-                  ) : (
-                    <p className="text-white/40 leading-relaxed whitespace-pre-wrap text-lg font-light tracking-wide h-64 overflow-y-auto custom-scrollbar">{config.toneADescription}</p>
-                  )}
-                </div>
-              </div>
-
-              {/* Config Tone B */}
-              <div className="space-y-8 pt-12 border-t border-white/5 relative z-10">
-                <div className="flex items-center justify-between">
-                  <div className="space-y-2">
-                    <h3 className="text-2xl font-bold text-white tracking-tight">{config.toneBName}</h3>
-                    <div className="inline-flex items-center gap-2 px-3 py-1 bg-purple-500/10 rounded-full border border-purple-500/20">
-                      <div className="w-1.5 h-1.5 rounded-full bg-purple-400" />
-                      <span className="text-[9px] text-purple-300 tracking-[0.2em] uppercase font-black">Challenger</span>
-                    </div>
-                  </div>
-                  {editingTone !== 'toneB' ? (
-                    <button 
-                      onClick={() => startEditing('toneB')}
-                      className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/5 text-white/40 hover:text-white hover:bg-white/10 transition-all border border-white/5 text-[9px] font-black uppercase tracking-widest"
-                    >
-                      Edit Spec
-                    </button>
-                  ) : (
-                    <button 
-                      onClick={saveTone}
-                      className="px-8 py-3 rounded-xl bg-white text-purple-900 font-black text-[10px] uppercase tracking-widest transition-all flex items-center gap-2"
-                    >
-                      Save Changes
-                    </button>
-                  )}
-                </div>
-                
-                <div className={`rounded-[1.5rem] p-8 border transition-all duration-500 ${editingTone === 'toneB' ? 'bg-white/5 border-purple-500/40' : 'bg-black/40 border-white/5'}`}>
-                  {editingTone === 'toneB' ? (
-                    <textarea 
-                      autoFocus
-                      value={tempDescription}
-                      onChange={(e) => setTempDescription(e.target.value)}
-                      className="w-full h-64 bg-transparent border-none focus:outline-none text-white/90 leading-relaxed resize-none text-lg font-light tracking-wide custom-scrollbar"
-                    />
-                  ) : (
-                    <p className="text-white/40 leading-relaxed whitespace-pre-wrap text-lg font-light tracking-wide h-64 overflow-y-auto custom-scrollbar">{config.toneBDescription}</p>
-                  )}
-                </div>
+                  );
+                })}
               </div>
             </div>
           </div>

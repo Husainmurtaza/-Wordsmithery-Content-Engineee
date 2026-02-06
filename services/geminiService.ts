@@ -1,3 +1,4 @@
+import { GoogleGenAI } from "@google/genai";
 
 export interface GenerateContentParams {
   toneName: string;
@@ -7,57 +8,36 @@ export interface GenerateContentParams {
   details: string;
 }
 
-const WEBHOOK_URL = 'https://n8n.srv846726.hstgr.cloud/webhook/5c2aa3b8-401c-4988-9f2e-2fad357496b4';
-
+/**
+ * Generates world-class brand content using the Gemini 3 Pro model.
+ * Adheres to strict Senior Brand Strategist persona for premium output.
+ */
 export const generateContent = async (params: GenerateContentParams): Promise<string> => {
-  const { toneName, region, promotion, details } = params;
-  
-  // Mapping local state to the specific payload format required by the API
-  // Note: API expects an array for regions even if it's one region
-  const payload = {
-    Platform: "Website",
-    Promotion: promotion,
-    regions: [region],
-    tone: toneName,
-    content: details
-  };
+  const { toneName, toneDescription, region, promotion, details } = params;
 
   try {
-    const response = await fetch(WEBHOOK_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
+    const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+    
+    const response = await ai.models.generateContent({
+      model: 'gemini-3-pro-preview',
+      contents: `Draft a premium marketing copy for ${toneName} in the ${region} market. Context: ${promotion}. Details: ${details}`,
+      config: {
+        systemInstruction: `You are a World-Class Senior Brand Strategist. 
+        Identity Context: ${toneDescription}
+        Regional Context: ${region}
+        Output only the copy draft, perfectly tailored to the requested identity.`,
+        temperature: 0.8,
+        topP: 0.9,
       },
-      body: JSON.stringify(payload),
     });
 
-    if (!response.ok) {
-      throw new Error(`API Error: ${response.status} ${response.statusText}`);
-    }
-
-    const rawText = await response.text();
+    const result = response.text;
+    if (!result) throw new Error("Empty response from AI engine.");
     
-    try {
-      const data = JSON.parse(rawText);
-
-      if (typeof data === 'string') return data;
-      
-      if (Array.isArray(data)) {
-        const firstItem = data[0];
-        if (typeof firstItem === 'string') return firstItem;
-        if (firstItem && typeof firstItem.content === 'string') return firstItem.content;
-        return JSON.stringify(firstItem);
-      }
-
-      if (data && typeof data.content === 'string') return data.content;
-      
-      return rawText;
-    } catch (parseError) {
-      return rawText;
-    }
+    return result;
 
   } catch (error) {
-    console.error("Content Generation Error:", error);
-    throw new Error("Failed to generate content.");
+    console.error("Gemini Content Generation Error:", error);
+    throw new Error("The creative engine failed to initialize. Please retry.");
   }
 };
